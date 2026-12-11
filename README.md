@@ -1,5 +1,7 @@
 # Riau Hotspot Monitor
 
+[![On GitHub's Eye View](https://img.shields.io/badge/on-GitHub's_Eye_View-39d0ff)](https://johnnythetank.github.io/githubs-eye-view/#layers=riau-fire-hotspots)
+
 Automated daily fire-hotspot report for Riau Province, Indonesia, built on free NASA satellite data.
 
 **Live report:** https://roslynup.github.io/riau-hotspot-monitor/
