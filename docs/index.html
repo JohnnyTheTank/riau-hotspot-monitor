@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="23 fire hotspots detected in the Riau region (bounding box) in the last 5 days, scattered across the region. Daily satellite fire-hotspot report for Riau, Indonesia.">
+<title>Riau Hotspot Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f1a;--panel:#111a2b;--line:#1f2b40;--text:#e8ecf3;--muted:#97a3b8;--fire:#ff5a36}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Figtree',system-ui,-apple-system,sans-serif;
+ line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--text)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.fire{color:var(--fire)}
+.muted{color:var(--muted)}
+header{padding:64px 0 36px}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.eyebrow b{color:var(--text);font-weight:600}
+h1{font-size:clamp(28px,4.6vw,50px);line-height:1.12;font-weight:800;letter-spacing:-.02em;margin:14px 0 0;max-width:22ch}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0 0 48px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+.kpi .label{color:var(--muted);font-size:14px}
+.kpi .num{font-size:clamp(42px,6vw,60px);font-weight:800;color:var(--fire);line-height:1.05;margin:6px 0 8px;
+ font-variant-numeric:tabular-nums}
+.kpi .delta{font-size:13px;color:var(--muted)}
+.spark{display:block;margin-top:14px;max-width:100%;height:auto}
+.spark rect{fill:#51627f}.spark rect.zero{fill:#26324a}
+.spark-cap{font-size:12px;color:var(--muted);margin-top:4px}
+.dek{font-size:clamp(16px,1.7vw,18px);color:var(--muted);max-width:64ch;margin:18px 0 0}
+.stack{display:flex;height:12px;border-radius:6px;overflow:hidden;background:#26324a;margin:16px 0 12px}
+.conf{list-style:none;padding:0;margin:0}
+.conf li{display:flex;align-items:center;gap:10px;padding:3px 0;font-size:15px}
+.conf li b{margin-left:auto;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.conf .dot{display:inline-block}
+.bline{width:22px;border-top:2px dashed #e8ecf3}
+section{margin:0 0 64px}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:800;letter-spacing:-.01em;margin:0 0 18px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--muted);margin:0 0 12px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{display:inline-block}
+.dot{width:11px;height:11px;border-radius:50%}
+.box{width:14px;height:14px;border:2px solid #ff453a}
+.heat{width:30px;height:10px;border-radius:5px;background:linear-gradient(90deg,#00f,#0f0,#ff0,#f00)}
+iframe.map{display:block;width:100%;height:70vh;min-height:380px;border:1px solid var(--line);border-radius:16px;background:#05080f}
+.map-note{font-size:13px;color:var(--muted);margin:10px 0 0}
+.lead p{font-size:clamp(17px,1.8vw,19px);max-width:62ch;margin:0 0 14px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;text-align:left;
+ padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn{display:inline-block;padding:6px 14px;border:1px solid #33425e;border-radius:999px;text-decoration:none;
+ font-size:13px;font-weight:600;white-space:nowrap}
+.btn:hover{border-color:var(--muted);background:#16223a}
+.note{font-size:14px;color:var(--muted);margin:12px 0 0;max-width:70ch}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;display:flex;flex-direction:column}
+.card h3{font-size:18px;margin:0 0 8px}
+.card p{color:var(--muted);margin:0 0 18px;flex:1}
+.card a{font-weight:600;font-size:14px}
+.pipe{list-style:none;padding:0;margin:0;display:flex;gap:32px}
+.pipe li{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;position:relative}
+.pipe li:not(:last-child)::after{content:"→";position:absolute;right:-25px;top:50%;transform:translateY(-50%);
+ color:var(--muted);font-size:20px}
+.pipe b{display:block;font-size:16px}
+.pipe span{color:var(--muted);font-size:14px}
+footer{border-top:1px solid var(--line);padding:36px 0 64px;color:var(--muted);font-size:14px}
+footer .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+footer h3{color:var(--text);font-size:15px;margin:0 0 6px}
+footer p{margin:0 0 10px}
+@media (max-width:860px){
+ .pipe{flex-direction:column}
+ .pipe li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-29px;transform:translateX(-50%)}
+}
+@media (max-width:600px){
+ .wrap{padding:0 16px}
+ header{padding:36px 0 24px}
+ .kpis,.cards,footer .cols{grid-template-columns:1fr}
+ iframe.map{height:65vh}
+ td,th{padding:10px 12px}
+}
+</style></head><body>
+<div class="wrap">
+
+<header>
+ <div class="eyebrow"><b>Riau Hotspot Monitor</b> · Updated 11 Dec 2026, 07:32 WIB (UTC+7)</div>
+ <h1><span class="fire">23</span> fire hotspots detected in the Riau region (bounding box) in the last 5 days, scattered across the region</h1>
+ <p class="dek">December is Riau's rainy season, outside its usual fire periods, so hotspot detections are typically low, and all of this period's detections are medium or low confidence. Learn more: <a href="https://news.mongabay.com/2024/03/sumatra-firefighters-on-alert-as-burning-heralds-start-of-riau-dry-season/" target="_blank" rel="noopener">Riau's fire seasons (Mongabay) ↗</a> · <a href="https://infopublik.id/kategori/nusantara/990527/riau-mulai-beralih-ke-musim-hujan-bmkg-ingatkan-curah-hujan-tinggi" target="_blank" rel="noopener">BMKG rainy-season outlook (in Indonesian) ↗</a></p>
+</header>
+
+<div class="kpis"><div class="kpi"><div class="label">Hotspots, last 5 days</div><div class="num">23</div><div class="delta">No earlier period to compare yet</div><svg class="spark" viewBox="0 0 168 40" width="168" height="40" role="img" aria-label="Hotspots per day: 07 Dec 1, 08 Dec 12, 09 Dec 3, 10 Dec 2, 11 Dec 5"><rect class="" x="0.0" y="36.8" width="30.4" height="3.2" rx="2"><title>07 Dec: 1</title></rect><rect class="" x="34.4" y="2.0" width="30.4" height="38.0" rx="2"><title>08 Dec: 12</title></rect><rect class="" x="68.8" y="30.5" width="30.4" height="9.5" rx="2"><title>09 Dec: 3</title></rect><rect class="" x="103.2" y="33.7" width="30.4" height="6.3" rx="2"><title>10 Dec: 2</title></rect><rect class="" x="137.6" y="24.2" width="30.4" height="15.8" rx="2"><title>11 Dec: 5</title></rect></svg><div class="spark-cap">07 Dec – 11 Dec, per day</div></div><div class="kpi"><div class="label">By detection confidence</div><div class="stack" role="img" aria-label="High 0, medium 23, low 0"><span style="width:100.0%;background:#ff9f0a"></span></div><ul class="conf"><li><i class="dot" style="background:#ff3b30"></i>High<b>0</b></li><li><i class="dot" style="background:#ff9f0a"></i>Medium<b>23</b></li><li><i class="dot" style="background:#9aa4b2"></i>Low<b>0</b></li></ul><div class="delta">Medium and low are weaker signals that need more checking.</div></div><div class="kpi"><div class="label">Areas with hotspots (~11 km)</div><div class="num">17</div><div class="delta">No earlier period to compare yet</div><div class="delta">The 10 busiest are listed below.</div></div></div>
+
+<section aria-label="Map">
+ <div class="legend">
+  <span><i class="dot" style="background:#ff3b30"></i>High confidence</span>
+  <span><i class="dot" style="background:#ff9f0a"></i>Medium</span>
+  <span><i class="dot" style="background:#9aa4b2"></i>Low</span>
+  <span><i class="box"></i>Busiest areas (~11 km)</span>
+  <span><i class="heat"></i>Hotspot density</span>
+  <span><i class="bline"></i>Monitoring area (bounding box)</span>
+ </div>
+ <iframe class="map" src="map.html" title="Map of fire hotspots in Riau"></iframe>
+ <p class="map-note">Click a dot for details. Numbers on circles are groups of hotspots; zoom in to see each one.
+ Change the background or hide layers with the layers button in the top-right corner of the map.</p>
+</section>
+
+<section class="lead">
+ <h2>What this means</h2>
+ <p>Of the 17 areas (each about 11 km across) with at least one hotspot, the 3 busiest hold 26% of all detections, so activity is partly clustered.</p><p>None of the hotspots were high-confidence detections: all are weaker heat signals that need more checking on the ground.</p><p>Daily counts were lower in the second half of the period than in the first; cloud cover also affects daily counts, so short-term changes should be read with care.</p>
+</section>
+
+<section>
+ <h2>Where to look first</h2>
+ <div class='table-wrap'><table><thead><tr><th>#</th><th>Centre coordinates</th><th>Hotspots</th><th>High confidence</th><th>Max fire intensity (MW)</th><th></th></tr></thead><tbody><tr><td class='n'>1</td><td class='n'>0.75, 101.35</td><td class='n'>2</td><td class='n'>0</td><td class='n'>5.0</td><td><a class="btn" href="https://www.google.com/maps/search/?api=1&query=0.75000,101.35000" target="_blank" rel="noopener">Google Maps ↗</a></td></tr><tr><td class='n'>2</td><td class='n'>0.75, 101.45</td><td class='n'>2</td><td class='n'>0</td><td class='n'>3.2</td><td><a class="btn" href="https://www.google.com/maps/search/?api=1&query=0.75000,101.45000" target="_blank" rel="noopener">Google Maps ↗</a></td></tr><tr><td class='n'>3</td><td class='n'>2.25, 102.15</td><td class='n'>2</td><td class='n'>0</td><td class='n'>2.8</td><td><a class="btn" href="https://www.google.com/maps/search/?api=1&query=2.25000,102.15000" target="_blank" rel="noopener">Google Maps ↗</a></td></tr><tr><td class='n'>4</td><td class='n'>-0.95, 103.35</td><td class='n'>2</td><td class='n'>0</td><td class='n'>1.1</td><td><a class="btn" href="https://www.google.com/maps/search/?api=1&query=-0.95000,103.35000" target="_blank" rel="noopener">Google Maps ↗</a></td></tr><tr><td class='n'>5</td><td class='n'>2.75, 102.35</td><td class='n'>2</td><td class='n'>0</td><td class='n'>0.9</td><td><a class="btn" href="https://www.google.com/maps/search/?api=1&query=2.75000,102.35000" target="_blank" rel="noopener">Google Maps ↗</a></td></tr><tr><td class='n'>6</td><td class='n'>-1.05, 103.35</td><td class='n'>2</td><td class='n'>0</td><td class='n'>0.7</td><td><a class="btn" href="https://www.google.com/maps/search/?api=1&query=-1.05000,103.35000" target="_blank" rel="noopener">Google Maps ↗</a></td></tr><tr><td class='n'>7</td><td class='n'>-1.15, 102.75</td><td class='n'>1</td><td class='n'>0</td><td class='n'>3.1</td><td><a class="btn" href="https://www.google.com/maps/search/?api=1&query=-1.15000,102.75000" target="_blank" rel="noopener">Google Maps ↗</a></td></tr><tr><td class='n'>8</td><td class='n'>-0.65, 101.85</td><td class='n'>1</td><td class='n'>0</td><td class='n'>2.8</td><td><a class="btn" href="https://www.google.com/maps/search/?api=1&query=-0.65000,101.85000" target="_blank" rel="noopener">Google Maps ↗</a></td></tr><tr><td class='n'>9</td><td class='n'>2.15, 102.45</td><td class='n'>1</td><td class='n'>0</td><td class='n'>2.1</td><td><a class="btn" href="https://www.google.com/maps/search/?api=1&query=2.15000,102.45000" target="_blank" rel="noopener">Google Maps ↗</a></td></tr><tr><td class='n'>10</td><td class='n'>2.55, 101.85</td><td class='n'>1</td><td class='n'>0</td><td class='n'>2.0</td><td><a class="btn" href="https://www.google.com/maps/search/?api=1&query=2.55000,101.85000" target="_blank" rel="noopener">Google Maps ↗</a></td></tr></tbody></table></div>
+ <p class="note">The 10 areas with the most hotspots (ties broken by high-confidence detections). Each area is about 11 km across and the
+ coordinates are its centre. Fire intensity is the heat a fire gives off, in megawatts (MW): higher means a
+ bigger or hotter fire.</p>
+</section>
+
+<section>
+ <h2>Why it matters</h2>
+ <div class="cards"><div class="card"><h3>Causes</h3><p>Most fires in Riau are started by people, often to clear land. Peatland that has been drained dries out in the dry season and burns easily, sometimes smouldering underground for weeks. Dry El Niño years make fires more likely.</p><a href="https://www.globalforestwatch.org/topics/fires/" target="_blank" rel="noopener">Learn more: Global Forest Watch: fires ↗</a></div><div class="card"><h3>Impacts</h3><p>Smoke from peat fires causes haze that harms breathing and health, sometimes far across borders. It closes schools, disrupts flights, and releases large amounts of carbon stored in the peat.</p><a href="https://www.who.int/health-topics/wildfires" target="_blank" rel="noopener">Learn more: WHO: wildfires and health ↗</a></div><div class="card"><h3>Prevention</h3><p>Widely recommended measures include keeping peatland wet, not using fire to clear land, and spotting fires early so they can be put out while they are still small.</p><a href="https://www.fao.org/forestry/firemanagement/en/" target="_blank" rel="noopener">Learn more: FAO: fire management ↗</a></div></div>
+</section>
+
+<section>
+ <h2>How this works</h2>
+ <ol class="pipe">
+  <li><b>NASA FIRMS</b><span>Satellites detect heat from fires (VIIRS sensors, 375 m detail)</span></li>
+  <li><b>Python</b><span>Cleans the data and finds clusters of hotspots</span></li>
+  <li><b>GitHub Actions</b><span>Runs automatically every day at 08:00 WIB</span></li>
+  <li><b>This page</b><span>Rebuilt and published on GitHub Pages</span></li>
+ </ol>
+</section>
+
+</div>
+<footer><div class="wrap cols">
+ <div>
+  <h3>What is a hotspot?</h3>
+  <p>A spot about 375 m across that a satellite recorded as unusually hot as it passed overhead, around
+  1–2 pm and 1–2 am local time. It usually marks an active fire, but it can also be another heat source,
+  such as an industrial gas flare. <a href="https://www.earthdata.nasa.gov/data/tools/firms/faq" target="_blank" rel="noopener">NASA FIRMS FAQ ↗</a></p>
+ </div>
+ <div>
+  <h3>Limitations</h3>
+  <p>Thick cloud or smoke can hide fires, and small or short fires can be missed. The area covered is a rectangle (bounding box) around Riau, not the official province border, so it also includes edges of Jambi, West Sumatra, North Sumatra and Riau Islands.
+  Always check on the ground before acting.</p>
+  <p>Download: <a href="hotspots_latest.csv">hotspots</a> · <a href="daily_summary.csv">daily summary</a> ·
+  <a href="priority_cells.csv">busiest areas</a></p>
+ </div>
+ <div>
+  <h3>Data &amp; credits</h3>
+  <p>Hotspots: NASA FIRMS / LANCE (VIIRS). We acknowledge the use of data and imagery from LANCE FIRMS operated
+  by NASA's Earth Science Data and Information System (ESDIS) with funding provided by NASA Headquarters.</p>
+  <p>Map imagery: Esri; © OpenStreetMap contributors; Sentinel-2 cloudless by EOX (contains modified Copernicus
+  Sentinel data 2023); NASA EOSDIS GIBS.</p>
+  
+  <p><a href="https://github.com/roslynup/riau-hotspot-monitor" target="_blank" rel="noopener">Source code on GitHub ↗</a></p>
+ </div>
+</div></footer>
+</body></html>
